@@ -37,12 +37,13 @@ def edge_cases(deal: dict, gold: dict) -> list[str]:
 def main() -> int:
     j = c.jurisdiction_arg()
     started = time.time()
-    deals = c.corpus(j)
-    if not deals:
+    ported = c.go_rules_ported(j)
+    deals = c.corpus(j) if ported else []
+    if ported and not deals:
         sys.exit(f"no corpus for {j}: run make corpus J={j}")
     proc = c.compose("run", "--rm", "-T", "--no-deps", "regctl", "compute",
-                     stdin="".join(json.dumps(d) + "\n" for d in deals), check=False, capture=True)
-    if proc.returncode == c.REGCTL_NOT_PORTED_EXIT:
+                     stdin="".join(json.dumps(d) + "\n" for d in deals), check=False, capture=True) if ported else None
+    if not ported or proc.returncode == c.REGCTL_NOT_PORTED_EXIT:
         print(c.NOT_PORTED)
         c.write_report(j, "PARITY_REPORT.md", [f"# {j.upper()} parity", "", c.DISCLAIMER, "",
                                                f"**FAIL**: {c.NOT_PORTED}.", ""])

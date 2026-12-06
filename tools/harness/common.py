@@ -88,16 +88,12 @@ def corpus_paths_in_repo(j: str) -> list[str]:
 
 
 def go_rules_ported(j: str) -> bool:
-    """Ask the Go core to compute one deal; regctl exits 3 when the rules are not ported."""
-    deals = corpus(j)
-    if not deals:
-        raise SystemExit(f"no corpus for {j}: run make corpus J={j}")
-    proc = compose("run", "--rm", "-T", "--no-deps", "regctl", "compute",
-                   stdin=json.dumps(deals[0]) + "\n", check=False, capture=True)
+    """regctl exits 3 when the jurisdiction's rules are not in the Go registry."""
+    proc = compose("run", "--rm", "-T", "--no-deps", "regctl", "ported", j.upper(), check=False, capture=True)
     if proc.returncode == REGCTL_NOT_PORTED_EXIT:
         return False
     if proc.returncode != 0:
-        raise RuntimeError(f"regctl compute failed: {proc.stderr.strip()}")
+        raise RuntimeError(f"regctl ported failed: {proc.stderr.strip()}")
     return True
 
 

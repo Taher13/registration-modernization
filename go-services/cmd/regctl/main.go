@@ -1,5 +1,6 @@
 // regctl is the harness's handle on the Go core.
 //
+//	regctl ported J              exit 0 if J's rules are in Go, 3 if not
 //	regctl compute               corpus JSONL on stdin -> packets and submissions JSONL on stdout
 //	regctl load-deals FILE...    store corpus deals for the Go path
 //	regctl publish -times N FILE publish deal.delivered for every deal, N times over
@@ -33,12 +34,18 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: regctl compute|load-deals|publish|stats|dump-topics|reset")
+		fmt.Fprintln(os.Stderr, "usage: regctl ported|compute|load-deals|publish|stats|dump-topics|reset")
 		os.Exit(2)
 	}
 	ctx := context.Background()
 	var err error
 	switch os.Args[1] {
+	case "ported":
+		if len(os.Args) < 3 {
+			err = errors.New("usage: regctl ported J")
+			break
+		}
+		_, err = registry.For(strings.ToUpper(os.Args[2]))
 	case "compute":
 		err = compute(os.Stdin, os.Stdout)
 	case "load-deals":

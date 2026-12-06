@@ -54,6 +54,7 @@ images: tools-image
 	@docker image inspect registration-modernization-mocks:$(MOCKS_IMAGE_TAG) >/dev/null 2>&1 || $(COMPOSE) build mock-dmv
 
 up: images
+	@mkdir -p tmp/facade
 	$(COMPOSE) up -d --wait
 
 down:
