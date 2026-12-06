@@ -1,0 +1,20 @@
+# Ruby / Rails
+rails-app/log/*
+rails-app/tmp/*
+rails-app/coverage/
+rails-app/.bundle/
+rails-app/vendor/bundle/
+!rails-app/log/.keep
+!rails-app/tmp/.keep
+
+# Go
+go-services/bin/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Harness scratch output
+tmp/
+.env
