@@ -1,0 +1,13 @@
+# Personal data in the Rails monolith. Read by `make pii-check` so the Go side is checked
+# against every personal field Rails knows about.
+side: rails
+personal_fields:
+  - buyers.full_name
+  - buyers.street
+  - buyers.city
+  - buyers.postal_code
+  - buyers.driver_licence_number
+  - co_owners.full_name
+  - submissions.payload.registrant
+  - submissions.payload.owners
+  - submissions.payload.debtor_name

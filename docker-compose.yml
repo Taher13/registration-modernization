@@ -11,6 +11,7 @@ x-go-env: &go-env
 
 x-mock: &mock
   build: ./mock-services
+  image: registration-modernization-mocks:${MOCKS_IMAGE_TAG:-dev}
   depends_on:
     postgres:
       condition: service_healthy
@@ -54,6 +55,7 @@ services:
 
   rails:
     build: ./rails-app
+    image: registration-modernization-rails:${RAILS_IMAGE_TAG:-dev}
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     environment:
       HOME: /tmp
@@ -112,7 +114,7 @@ services:
 
   registration-svc:
     build: ./go-services
-    image: registration-modernization-go:dev
+    image: registration-modernization-go:${GO_IMAGE_TAG:-dev}
     command: ["/app/registration-svc"]
     environment:
       <<: *go-env
@@ -123,7 +125,7 @@ services:
         condition: service_healthy
 
   facade:
-    image: registration-modernization-go:dev
+    image: registration-modernization-go:${GO_IMAGE_TAG:-dev}
     command: ["/app/facade"]
     environment:
       <<: *go-env
@@ -141,7 +143,7 @@ services:
         condition: service_healthy
 
   regctl:
-    image: registration-modernization-go:dev
+    image: registration-modernization-go:${GO_IMAGE_TAG:-dev}
     profiles: ["tools"]
     entrypoint: ["/app/regctl"]
     environment:

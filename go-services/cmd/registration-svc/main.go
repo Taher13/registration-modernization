@@ -78,6 +78,8 @@ func run(ctx context.Context, log *slog.Logger) error {
 		kgo.ConsumeTopics(events.TopicDealDelivered),
 		kgo.ConsumeResetOffset(kgo.NewOffset().AtStart()),
 		kgo.DisableAutoCommit(),
+		kgo.SessionTimeout(6*time.Second),
+		kgo.HeartbeatInterval(time.Second),
 		kgo.FetchMaxWait(250*time.Millisecond),
 	)
 	if err != nil {
