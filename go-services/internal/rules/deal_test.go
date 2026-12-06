@@ -13,7 +13,10 @@ func TestParseDealCastsIntegersLikeActiveRecord(t *testing.T) {
 	if d.PriceCents != 5432150 || d.TradeInCents != 1200 || d.CurbWeightKg != 2100 {
 		t.Fatalf("got price %d trade-in %d weight %d", d.PriceCents, d.TradeInCents, d.CurbWeightKg)
 	}
-	if _, err := ParseDeal([]byte(`{"price_cents":"abc"}`)); err == nil {
-		t.Fatal("expected an error for a non-numeric price")
+	for in, want := range map[string]int64{`"2e5"`: 2, `"abc"`: 0, `" 12x"`: 12, `"-3"`: -3, `"+4"`: 4, `"1_000"`: 1000, `"0x1A"`: 0, `2e5`: 200000, `12.9`: 12} {
+		var n Int
+		if err := n.UnmarshalJSON([]byte(in)); err != nil || int64(n) != want {
+			t.Errorf("%s: got %d, %v; want %d", in, n, err, want)
+		}
 	}
 }

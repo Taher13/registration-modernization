@@ -84,25 +84,59 @@ type address struct {
 	PostalCode *string `json:"postal_code"`
 }
 
-// Int decodes a JSON number or numeric string the way ActiveRecord casts an integer column.
+// Int decodes an integer deal field the way ActiveRecord casts an integer column: a JSON
+// number is truncated, a string is read like Ruby's String#to_i ("2e5" is 2, "abc" is 0).
 type Int int64
 
 func (n *Int) UnmarshalJSON(b []byte) error {
-	s := strings.TrimSpace(string(b))
-	if s == "null" {
+	raw := strings.TrimSpace(string(b))
+	if raw == "null" {
 		return nil
 	}
-	s = strings.TrimSpace(strings.Trim(s, `"`))
-	if i, err := strconv.ParseInt(s, 10, 64); err == nil {
+	if strings.HasPrefix(raw, `"`) {
+		var str string
+		if err := json.Unmarshal(b, &str); err != nil {
+			return fmt.Errorf("rules: integer field: %w", err)
+		}
+		*n = Int(rubyToI(str))
+		return nil
+	}
+	if i, err := strconv.ParseInt(raw, 10, 64); err == nil {
 		*n = Int(i)
 		return nil
 	}
-	f, err := strconv.ParseFloat(s, 64)
+	f, err := strconv.ParseFloat(raw, 64)
 	if err != nil {
-		return fmt.Errorf("rules: %q is not a number", s)
+		return fmt.Errorf("rules: %s is not a number", raw)
 	}
 	*n = Int(int64(f))
 	return nil
+}
+
+// rubyToI mirrors String#to_i: leading whitespace, an optional sign, then decimal digits with
+// single underscores between them; anything else ends the number.
+func rubyToI(s string) int64 {
+	s = strings.TrimLeft(s, " \t\n\v\f\r")
+	neg := false
+	if s != "" && (s[0] == '+' || s[0] == '-') {
+		neg = s[0] == '-'
+		s = s[1:]
+	}
+	var v int64
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c == '_' && i > 0 && i+1 < len(s) && s[i-1] != '_' && s[i+1] >= '0' && s[i+1] <= '9' {
+			continue
+		}
+		if c < '0' || c > '9' {
+			break
+		}
+		v = v*10 + int64(c-'0')
+	}
+	if neg {
+		return -v
+	}
+	return v
 }
 
 // ParseDeal decodes and normalises a deal.
