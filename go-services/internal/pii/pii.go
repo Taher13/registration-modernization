@@ -14,6 +14,7 @@ var PersonalKeys = map[string]bool{
 	"full_name":             true,
 	"debtor_name":           true,
 	"street":                true,
+	"city":                  true,
 	"postal_code":           true,
 	"driver_licence_number": true,
 	"owners":                true,
