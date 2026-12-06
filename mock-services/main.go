@@ -234,8 +234,9 @@ FROM %s GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`, s.table))
 func (s *server) status(w http.ResponseWriter, r *http.Request) {
 	key := r.URL.Query().Get("idempotency_key")
 	var id int64
+	var path string
 	err := s.db.QueryRow(r.Context(), fmt.Sprintf(
-		`SELECT id FROM %s WHERE idempotency_key = $1 ORDER BY id LIMIT 1`, s.table), key).Scan(&id)
+		`SELECT id, path FROM %s WHERE idempotency_key = $1 ORDER BY id LIMIT 1`, s.table), key).Scan(&id, &path)
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeJSON(w, http.StatusNotFound, map[string]any{"found": false})
 		return
@@ -244,10 +245,14 @@ func (s *server) status(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	resp := map[string]any{
 		"found":     true,
 		"reference": fmt.Sprintf("%s-%08d", strings.ToUpper(s.service), id),
-	})
+	}
+	if path == "/temp-tags" {
+		resp["tag_number"] = tagNumber(key)
+	}
+	writeJSON(w, http.StatusOK, resp)
 }
 
 func (s *server) resetLedger(w http.ResponseWriter, r *http.Request) {
