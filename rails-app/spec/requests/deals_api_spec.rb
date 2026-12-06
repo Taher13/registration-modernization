@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Deals API", type: :request do
-  let!(:west) { DealerRegion.create!(code: "west", name: "West") }
-  let!(:east) { DealerRegion.create!(code: "east", name: "East") }
+  let!(:west) { DealerRegion.find_or_create_by!(code: "west") { |r| r.name = "West" } }
+  let!(:east) { DealerRegion.find_or_create_by!(code: "east") { |r| r.name = "East" } }
 
   before do
     User.create!(dealer_region: west, email: "west@registrar.example", name: "West", api_token: "west-spec-token")
