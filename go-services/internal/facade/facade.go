@@ -226,7 +226,7 @@ func (s *Server) packet(w http.ResponseWriter, r *http.Request) {
 	}
 	packet, err := s.storedPacket(r.Context(), dealID)
 	if err != nil {
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
+		s.forward(w, r, nil)
 		return
 	}
 	writeRaw(w, http.StatusOK, packet)
