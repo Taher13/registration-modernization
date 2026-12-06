@@ -1,0 +1,29 @@
+<h1>Deal <%= @deal.deal_number %></h1>
+<table>
+  <tr><th>VIN</th><td><%= @deal.vin %></td></tr>
+  <tr><th>Model</th><td><%= @deal.model %></td></tr>
+  <tr><th>Jurisdiction</th><td><%= @deal.jurisdiction_code %></td></tr>
+  <tr><th>Buyer</th><td><%= @deal.buyer.full_name %> (<%= @deal.buyer.kind %>), licence <%= @deal.buyer.masked_licence %></td></tr>
+  <tr><th>Co-owners</th><td><%= @deal.co_owners.map(&:full_name).join(", ").presence || "-" %></td></tr>
+  <tr><th>Status</th><td><%= @deal.status %></td></tr>
+</table>
+<h2>Packet</h2>
+<% if @packet %>
+  <pre><%= JSON.pretty_generate(@packet.as_packet_json) %></pre>
+<% else %>
+  <p>Registration not prepared.</p>
+<% end %>
+<h2>Submissions</h2>
+<table>
+  <tr><th>Kind</th><th>Service</th><th>Status</th><th>Sent</th></tr>
+  <% @deal.submissions.each do |s| %>
+    <tr><td><%= s.kind %></td><td><%= s.service %><%= s.path %></td><td><%= s.status %> <%= s.response_status %></td><td><%= s.sent_at %></td></tr>
+  <% end %>
+</table>
+<h2>Temporary tags</h2>
+<table>
+  <tr><th>Tag</th><th>Issued</th><th>Expires</th><th>Reason</th></tr>
+  <% @deal.temp_tags.each do |t| %>
+    <tr><td><%= t.tag_number %></td><td><%= t.issued_on %></td><td><%= t.expires_on %></td><td><%= t.reason %></td></tr>
+  <% end %>
+</table>

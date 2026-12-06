@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Registrar admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; font-size: 18px; margin: 0; color: #1b1b1b; background: #fafafa; }
+    header, main, footer { max-width: 980px; margin: 0 auto; padding: 12px 20px; }
+    header { border-bottom: 2px solid #ddd; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e3e3; vertical-align: top; }
+    pre { background: #fff; border: 1px solid #ddd; padding: 8px; overflow-x: auto; font-size: 14px; }
+    footer { color: #555; border-top: 2px solid #ddd; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <header><strong>Registrar</strong> &middot; <%= link_to "Deals", "/admin/deals" %></header>
+  <main><%= yield %></main>
+  <footer>Demo environment. Synthetic data. Rule values are invented and do not reflect any real DMV.</footer>
+</body>
+</html>

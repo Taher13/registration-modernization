@@ -1,0 +1,20 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("DATABASE_HOST", "localhost") %>
+  port: <%= ENV.fetch("DATABASE_PORT", 5432) %>
+  username: <%= ENV.fetch("DATABASE_USER", "registrar") %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD", "registrar") %>
+
+development:
+  <<: *default
+  database: registrar_development
+
+test:
+  <<: *default
+  database: registrar_test
+
+production:
+  <<: *default
+  database: registrar_production
