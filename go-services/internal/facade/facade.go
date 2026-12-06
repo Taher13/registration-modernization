@@ -188,6 +188,10 @@ func (s *Server) goRegistration(w http.ResponseWriter, r *http.Request, dealID, 
 		writeRaw(w, http.StatusOK, packet)
 		return
 	}
+	if rr, err := s.callRails(r, http.MethodGet, "/api/v1/deals/"+url.PathEscape(dealID)+"/packet", nil); err == nil && rr.status == http.StatusOK {
+		s.relay(w, rr)
+		return
+	}
 	if !s.goKnowsDeal(ctx, dealID) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "deal was recorded before this jurisdiction moved to Go"})
 		return
@@ -232,6 +236,12 @@ func (s *Server) transfer(w http.ResponseWriter, r *http.Request) {
 	dealID, jurisdiction, ok := s.authorizedDeal(w, r)
 	if !ok {
 		return
+	}
+	if s.Routes.Mode(jurisdiction) == ModeGo {
+		if _, err := s.storedPacket(r.Context(), dealID); err == nil {
+			writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": "registration already prepared"})
+			return
+		}
 	}
 	body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	rr, ok := s.forward(w, r, body)
