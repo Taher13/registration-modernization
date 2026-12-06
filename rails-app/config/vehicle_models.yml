@@ -1,0 +1,14 @@
+# Fictional model line-up. Powertrain drives road-use fees in several jurisdictions.
+models:
+  Sable:
+    powertrain: ev
+  Sable Touring:
+    powertrain: ev
+  Kestrel:
+    powertrain: ev
+  Kestrel Range:
+    powertrain: phev
+  Talon:
+    powertrain: hybrid
+  Talon Sport:
+    powertrain: gas

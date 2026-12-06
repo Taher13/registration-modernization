@@ -1,0 +1,39 @@
+# Personal data in the Go core, and where it may go. Read by `make pii-check`.
+side: go
+# Keys whose values are personal. Anywhere they are allowed to appear outside the deals and
+# packets tables and the outbound submissions, the value must be an HMAC token (tok_...).
+personal_fields:
+  - name
+  - full_name
+  - debtor_name
+  - registrant
+  - owners
+  - owner_of_record
+  - co_owners
+  - street
+  - city
+  - postal_code
+  - driver_licence_number
+  - date_of_birth
+  - ssn
+# Where personal values may be stored in clear: the system of record and what the external
+# services must receive.
+allowed_in_clear:
+  - registration_go.deals
+  - registration_go.packets
+  - registration_go.outbox (submission payloads)
+# Where personal values must never appear in clear. These are scanned.
+scanned:
+  - logs of registration-svc and facade
+  - every Kafka topic, including registration.dlq
+  - registration_go.shadow_packets, shadow_submissions, shadow_rails, shadow_comparisons
+# Value patterns that are personal wherever they appear.
+patterns:
+  ssn: '\b\d{3}-\d{2}-\d{4}\b'
+  full_dob: '(?i)(dob|birth)\W{0,4}\d{4}-\d{2}-\d{2}|\b(0[1-9]|1[0-2])/(0[1-9]|[12]\d|3[01])/(19|20)\d{2}\b'
+  driver_licence_ca: '\b[A-Z]\d{7}\b'
+  driver_licence_fl: '\b[A-Z]\d{3}-\d{3}-\d{2}-\d{3}-\d\b'
+  driver_licence_wa: '\bWDL[A-Z0-9]{9}\b'
+  driver_licence_on: '\b[A-Z]\d{4}-\d{5}-\d{5}\b'
+# Keys that only a whole deal has; a log line or event with these is logging the deal itself.
+whole_deal_markers: [buyer, price_cents, delivery_at]

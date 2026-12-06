@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bin/rails db:prepare >/dev/null
+bin/rails db:seed >/dev/null
+mkdir -p tmp/pids log
+rm -f tmp/pids/server.pid
+exec bundle exec puma -C config/puma.rb

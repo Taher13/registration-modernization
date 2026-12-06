@@ -1,0 +1,15 @@
+<h1>Deals</h1>
+<p>Filter: <% %w[CA FL WA ON].each do |code| %><%= link_to code, admin_deals_path(jurisdiction: code) %> <% end %></p>
+<table>
+  <tr><th>Deal</th><th>Jurisdiction</th><th>Buyer type</th><th>Delivered</th><th>Status</th><th>Total</th></tr>
+  <% @deals.each do |deal| %>
+    <tr>
+      <td><%= link_to deal.deal_number, admin_deal_path(deal) %></td>
+      <td><%= deal.jurisdiction_code %></td>
+      <td><%= deal.buyer&.kind %></td>
+      <td><%= deal.delivered_at.strftime("%Y-%m-%d %H:%M %Z") %></td>
+      <td><%= deal.status %></td>
+      <td><%= deal.registration_packet ? format("%.2f %s", deal.registration_packet.total_cents / 100.0, deal.registration_packet.currency) : "-" %></td>
+    </tr>
+  <% end %>
+</table>

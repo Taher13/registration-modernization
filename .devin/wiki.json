@@ -1,0 +1,43 @@
+{
+  "repo_notes": [
+    {
+      "content": "Demo repository: a fictional vehicle registration and titling platform moving from a Rails 7.1 monolith (rails-app/) to Go services (go-services/) behind a strangler facade. All data is synthetic and every rule value is invented. Only California (CA) is in Go; Florida (FL), Washington (WA) and Ontario (ON) are Rails-only until they are ported one at a time with the port-jurisdiction skill (.agents/skills/port-jurisdiction/SKILL.md)."
+    },
+    {
+      "content": "Everything runs through the Makefile and docker compose. The harness (tools/harness/*.py) runs in a Python 3.11 tools image that drives docker compose. make demo-check J=<j> is the evidence gate; make shadow J=<j> is the slower full-stack replay."
+    },
+    {
+      "content": "Behaviour parity with Rails is the definition of done for a port. Golden output comes from Rails (make characterize) and Go must match it field for field, including odd behaviour. Shared Go seams (money, clock, adapters, outbox) change only in separate human-reviewed PRs."
+    }
+  ],
+  "pages": [
+    {
+      "title": "Architecture",
+      "purpose": "Rails monolith, facade routing modes (rails, shadow, go), Kafka topics, registration-svc, transactional outbox, mock DMV/ELT/PPSA services and how a deal flows through each mode.",
+      "page_notes": [
+        {"content": "Cover docker-compose.yml, deploy/facade/routes.yaml, go-services/internal/facade, go-services/internal/registration, go-services/internal/outbox and mock-services/main.go."}
+      ]
+    },
+    {
+      "title": "Jurisdiction rules",
+      "purpose": "How each jurisdiction's rules are structured in Rails (rails-app/app/rules/jurisdictions) and how the CA port maps onto go-services/internal/rules.",
+      "page_notes": [
+        {"content": "Explain Jurisdictions::Base vs rules.Prepare and the rules.Policy interface, and the money and clock packages."}
+      ]
+    },
+    {
+      "title": "Migration harness",
+      "purpose": "Corpus generation, characterization and coverage, parity, shadow, duplicate-delivery and PII checks, and the reports each writes under reports/<j>/.",
+      "page_notes": [
+        {"content": "Cover tools/gen_deals.py, rails-app/script/characterize.rb, rails-app/lib/characterization.rb, tools/harness/ and the CI workflow."}
+      ]
+    },
+    {
+      "title": "Rollout status",
+      "purpose": "Which jurisdictions are in Rails, shadow or Go, and the steps to move the next one.",
+      "page_notes": [
+        {"content": "Read deploy/facade/routes.yaml and go-services/internal/rules/registry/registry.go for the current state; owners are in docs/owners.md."}
+      ]
+    }
+  ]
+}
