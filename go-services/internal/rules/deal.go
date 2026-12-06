@@ -7,6 +7,7 @@ package rules
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -50,11 +51,11 @@ type DealInput struct {
 	VIN          string   `json:"vin"`
 	Model        string   `json:"model"`
 	NewVehicle   *bool    `json:"new_vehicle"`
-	PriceCents   int64    `json:"price_cents"`
-	CurbWeightKg *int64   `json:"curb_weight_kg"`
+	PriceCents   Int      `json:"price_cents"`
+	CurbWeightKg *Int     `json:"curb_weight_kg"`
 	DeliveryAt   string   `json:"delivery_at"`
 	Jurisdiction string   `json:"delivery_jurisdiction"`
-	TradeInCents *int64   `json:"trade_in_cents"`
+	TradeInCents *Int     `json:"trade_in_cents"`
 	Lessor       *party   `json:"lessor"`
 	Lienholder   *party   `json:"lienholder"`
 	Buyer        buyerIn  `json:"buyer"`
@@ -83,6 +84,27 @@ type address struct {
 	PostalCode *string `json:"postal_code"`
 }
 
+// Int decodes a JSON number or numeric string the way ActiveRecord casts an integer column.
+type Int int64
+
+func (n *Int) UnmarshalJSON(b []byte) error {
+	s := strings.TrimSpace(string(b))
+	if s == "null" {
+		return nil
+	}
+	s = strings.TrimSpace(strings.Trim(s, `"`))
+	if i, err := strconv.ParseInt(s, 10, 64); err == nil {
+		*n = Int(i)
+		return nil
+	}
+	f, err := strconv.ParseFloat(s, 64)
+	if err != nil {
+		return fmt.Errorf("rules: %q is not a number", s)
+	}
+	*n = Int(int64(f))
+	return nil
+}
+
 // ParseDeal decodes and normalises a deal.
 func ParseDeal(raw []byte) (Deal, error) {
 	var in DealInput
@@ -103,11 +125,11 @@ func (in DealInput) Normalize() (Deal, error) {
 		VIN:          strings.ToUpper(strings.TrimSpace(in.VIN)),
 		Model:        in.Model,
 		NewVehicle:   in.NewVehicle == nil || *in.NewVehicle,
-		PriceCents:   in.PriceCents,
-		CurbWeightKg: deref(in.CurbWeightKg),
+		PriceCents:   int64(in.PriceCents),
+		CurbWeightKg: int64(deref(in.CurbWeightKg)),
 		DeliveredAt:  delivered.UTC(),
 		Jurisdiction: strings.ToUpper(strings.TrimSpace(in.Jurisdiction)),
-		TradeInCents: deref(in.TradeInCents),
+		TradeInCents: int64(deref(in.TradeInCents)),
 		CoOwners:     in.CoOwners,
 	}
 	if in.Lessor != nil {
@@ -183,9 +205,10 @@ func present(s *string) bool { return s != nil && strings.TrimSpace(*s) != "" }
 // Blank mirrors ActiveSupport's blank? for an optional string.
 func Blank(s *string) bool { return !present(s) }
 
-func deref(v *int64) int64 {
+func deref[T any](v *T) T {
+	var zero T
 	if v == nil {
-		return 0
+		return zero
 	}
 	return *v
 }
