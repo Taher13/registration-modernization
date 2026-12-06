@@ -179,7 +179,7 @@ func (r *Relay) deliver(ctx context.Context, rw row) error {
 	if !resp.OK() {
 		return r.retry(ctx, rw, fmt.Sprintf("send: status %d", resp.Status))
 	}
-	r.Log.Info("submission sent", "deal_id", rw.dealID, "kind", rw.kind, "service", rw.service, "status", resp.Status)
+	r.Log.Info("submission sent", "deal_id", rw.dealID, "kind", rw.kind, "target", rw.service, "status", resp.Status)
 	return r.succeed(ctx, rw, resp.Body)
 }
 
