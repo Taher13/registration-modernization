@@ -1,0 +1,12 @@
+# Strangler routing by delivery jurisdiction: rails | shadow | go.
+#   rails  - Rails answers and sends.
+#   shadow - Rails answers and sends; Go computes the same deal and only records what it would send.
+#   go     - Go answers and sends.
+# Moving a jurisdiction from rails to shadow, or from shadow to go, is a human decision made in
+# its own pull request after the port is merged.
+default: rails
+jurisdictions:
+  CA: go
+  FL: rails
+  WA: rails
+  ON: rails

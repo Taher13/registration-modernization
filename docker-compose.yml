@@ -111,10 +111,9 @@ services:
       - "4003:4003"
 
   registration-svc:
-    build:
-      context: ./go-services
-      args:
-        SERVICE: registration-svc
+    build: ./go-services
+    image: registration-modernization-go:dev
+    command: ["/app/registration-svc"]
     environment:
       <<: *go-env
     depends_on:
@@ -124,20 +123,32 @@ services:
         condition: service_healthy
 
   facade:
-    build:
-      context: ./go-services
-      args:
-        SERVICE: facade
+    image: registration-modernization-go:dev
+    command: ["/app/facade"]
     environment:
       <<: *go-env
       RAILS_URL: http://rails:3000
       ROUTES_FILE: "${FACADE_ROUTES_FILE:-/repo/deploy/facade/routes.yaml}"
-      FACADE_SERVICE_TOKENS: west=west-facade-token-0001,east=east-facade-token-0001
     volumes:
       - ./deploy:/repo/deploy:ro
       - ./tmp/facade:/repo/tmp/facade:ro
     ports:
       - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+
+  regctl:
+    image: registration-modernization-go:dev
+    profiles: ["tools"]
+    entrypoint: ["/app/regctl"]
+    environment:
+      <<: *go-env
+    volumes:
+      - .:/repo:ro
+    working_dir: /repo
     depends_on:
       postgres:
         condition: service_healthy
