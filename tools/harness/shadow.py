@@ -53,7 +53,8 @@ def main() -> int:
     c.clear_ledgers()
     c.compose("restart", "registration-svc")
 
-    routes = yaml.safe_load((c.ROOT / "deploy/facade/routes.yaml").read_text())
+    # BaseLoader keeps every key a string; safe_load would turn the ON key into the boolean True.
+    routes = yaml.load((c.ROOT / "deploy/facade/routes.yaml").read_text(), Loader=yaml.BaseLoader)
     routes["jurisdictions"][J] = "shadow"
     path = c.ROOT / SHADOW_ROUTES
     path.parent.mkdir(parents=True, exist_ok=True)
