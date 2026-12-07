@@ -60,3 +60,21 @@ func mustClock(t *testing.T, raw, env string) Clock {
 	}
 	return c
 }
+
+func TestDateInEastern(t *testing.T) {
+	tests := []struct {
+		utc  string
+		want string
+	}{
+		{"2025-03-04T04:59:59Z", "2025-03-03"},
+		{"2025-03-04T05:00:00Z", "2025-03-04"},
+		{"2025-07-01T03:59:59Z", "2025-06-30"},
+		{"2025-07-01T04:00:00Z", "2025-07-01"},
+	}
+	for _, tc := range tests {
+		ts, _ := time.Parse(time.RFC3339, tc.utc)
+		if got := DateIn(ts, Eastern).String(); got != tc.want {
+			t.Errorf("DateIn(%s) = %s, want %s", tc.utc, got, tc.want)
+		}
+	}
+}

@@ -18,7 +18,7 @@ type Fee struct {
 type Facts struct {
 	Deal         Deal
 	Code         string
-	DeliveryDate clock.Date // delivery date in Pacific time, as Rails' Time.zone sees it
+	DeliveryDate clock.Date // Jurisdictions::Base#delivery_date: Pacific unless the policy is a DeliveryDater
 	Today        clock.Date // Date.current
 	Resident     bool
 }
@@ -43,6 +43,17 @@ type Policy interface {
 	LienDueDays(f Facts) int
 	SubmissionDueDays(f Facts) int
 	Registrant(f Facts) map[string]any
+}
+
+// DeliveryDater is implemented by a policy that overrides Jurisdictions::Base#delivery_date.
+type DeliveryDater interface {
+	DeliveryDate(d Deal) clock.Date
+}
+
+// SubmissionsAdjuster is implemented by a policy that overrides Jurisdictions::Base#submissions_for.
+// It receives the default submissions of a packet that was not rejected and returns the list to send.
+type SubmissionsAdjuster interface {
+	AdjustSubmissions(f Facts, packet Packet, list []Submission) []Submission
 }
 
 // Defaults is the Go form of the default methods on Jurisdictions::Base.
@@ -88,10 +99,14 @@ func (Defaults) Registrant(f Facts) map[string]any {
 
 // NewFacts derives the facts for a deal evaluated at now.
 func NewFacts(p Policy, d Deal, now time.Time) Facts {
+	delivery := clock.DateIn(d.DeliveredAt, clock.Pacific)
+	if dd, ok := p.(DeliveryDater); ok {
+		delivery = dd.DeliveryDate(d)
+	}
 	return Facts{
 		Deal:         d,
 		Code:         p.Code(),
-		DeliveryDate: clock.DateIn(d.DeliveredAt, clock.Pacific),
+		DeliveryDate: delivery,
 		Today:        clock.DateIn(now, clock.Pacific),
 		Resident:     strings.ToUpper(d.Buyer.Residence) == p.Code(),
 	}
@@ -235,10 +250,7 @@ func submissions(p Policy, f Facts, packet Packet) []Submission {
 	}
 	d := f.Deal
 	if p.RegistersVehicle(f) {
-		fees := make([]any, 0, len(packet.Fees))
-		for _, line := range packet.Fees {
-			fees = append(fees, map[string]any{"code": line.Code, "amount_cents": line.AmountCents})
-		}
+		fees := FeePayload(packet)
 		list = append(list, Submission{Kind: "registration_application", Service: "dmv", Path: "/registrations", Payload: map[string]any{
 			"deal_id":      d.DealID,
 			"jurisdiction": f.Code,
@@ -301,7 +313,19 @@ func submissions(p Policy, f Facts, packet Packet) []Submission {
 			"due_on":           ptrValue(packet.LienFiling.DueOn),
 		}})
 	}
+	if adj, ok := p.(SubmissionsAdjuster); ok {
+		list = adj.AdjustSubmissions(f, packet, list)
+	}
 	return list
+}
+
+// FeePayload is Jurisdictions::Base#fee_payload: the packet's fee lines as sent to a service.
+func FeePayload(packet Packet) []any {
+	fees := make([]any, 0, len(packet.Fees))
+	for _, line := range packet.Fees {
+		fees = append(fees, map[string]any{"code": line.Code, "amount_cents": line.AmountCents})
+	}
+	return fees
 }
 
 func iso(d clock.Date) string { return d.String() }

@@ -15,6 +15,9 @@ const Header = "X-Fake-Now"
 // Pacific is the zone the Rails app runs in (config.time_zone).
 var Pacific = mustLoad("America/Los_Angeles")
 
+// Eastern is Rails' "Eastern Time (US & Canada)" zone.
+var Eastern = mustLoad("America/New_York")
+
 // Clock tells the time.
 type Clock interface {
 	Now() time.Time
