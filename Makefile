@@ -3,6 +3,7 @@
 #
 #   make up                     build and start the stack (Rails, Go core, facade, mocks, Postgres, Redpanda)
 #   make corpus J=ca            write corpus/ca/base.jsonl (deterministic, ~2,000 deals)
+#   make baseline-coverage J=ca branch coverage of the rules from the existing specs only
 #   make characterize J=ca      golden output, characterization spec and branch coverage from Rails
 #   make parity J=ca            Go vs Rails golden output
 #   make shadow J=ca            full-stack shadow replay through the facade
@@ -36,11 +37,11 @@ TOOLS := docker run --rm --network host -u $(HOST_UID):$(HOST_GID) --group-add $
 	-v /var/run/docker.sock:/var/run/docker.sock -v $(CURDIR):$(CURDIR) -w $(CURDIR) $(TOOLS_IMAGE)
 RAILS_TEST := $(COMPOSE) run --rm -T -e RAILS_ENV=test rails
 
-.PHONY: help build images tools-image up down logs kafka-ui test rspec go-test corpus characterize parity \
+.PHONY: help build images tools-image up down logs kafka-ui test rspec go-test corpus baseline-coverage characterize parity \
 	shadow duplicate-test pii-check demo-check clean
 
 help:
-	@sed -n '2,13p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '2,14p' Makefile | sed 's/^# \{0,1\}//'
 
 build: tools-image
 	$(COMPOSE) build
@@ -78,6 +79,13 @@ go-test:
 
 corpus: tools-image
 	$(TOOLS) python tools/gen_deals.py --jurisdiction $(J)
+
+baseline-coverage: images
+	$(COMPOSE) up -d --wait postgres
+	$(RAILS_TEST) sh -c 'bin/rails db:prepare >/dev/null && BASELINE_JURISDICTION=$(J) \
+		BASELINE_COVERAGE_DIR=/repo/tmp/baseline-coverage/$(J) bundle exec rspec -r ./script/baseline_coverage.rb \
+		--exclude-pattern "spec/characterization/**/*_spec.rb"'
+	@echo "Baseline coverage: tmp/baseline-coverage/$(J)/index.html"
 
 characterize: images
 	$(COMPOSE) up -d --wait postgres
