@@ -86,6 +86,7 @@ leave the route at `rails`. Owners for questions are in `docs/owners.md`.
 | Command | Result |
 | --- | --- |
 | `make corpus J=<j>` | `corpus/<j>/base.jsonl` and `manifest.json` (deterministic seed, about 2,000 deals) |
+| `make baseline-coverage J=<j>` | `tmp/baseline-coverage/<j>/`: branch coverage of the rules from the existing specs only (the "before" picture) |
 | `make characterize J=<j>` | `golden/<j>/golden.jsonl`, `rails-app/spec/characterization/<j>_spec.rb`, `reports/<j>/COVERAGE.md`, `reports/<j>/coverage/` |
 | `make parity J=<j>` | `reports/<j>/PARITY_REPORT.md`; exits non-zero on any difference, or with `Go rules not ported yet` |
 | `make shadow J=<j>` | `reports/<j>/SHADOW.md`; asserts 0 mismatches and 0 Go real submissions |

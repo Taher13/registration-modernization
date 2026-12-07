@@ -53,6 +53,12 @@ lower-case jurisdiction code (`fl`, `wa`, `on`).
    0 Go real submissions. Fix the Go side until parity is exact.
 5. **Open the port PR** against the characterization branch, attaching `reports/<j>/EVIDENCE.md`,
    `PARITY_REPORT.md`, `DUPLICATE_TEST.md`, `PII_CHECK.md`, `SHADOW.md` and the coverage-gap summary.
+6. **Record the proof.** After `make demo-check J=<j>` passes, make the executive proof recording
+   for this jurisdiction exactly as in `docs/recording.md` (steps 1 to 6): set the jurisdiction to
+   `shadow` in a local copy of `deploy/facade/routes.yaml` for the recording only and never commit
+   that change (`git checkout deploy/facade/routes.yaml` afterwards). Attach the video to the port
+   PR and add the exact commands you ran. If the recording fails or cannot be made, say so on the
+   port PR with what failed; never block the port on it.
 
 ## PR description sections
 
@@ -61,7 +67,8 @@ Use exactly these headings:
 - **Summary**: what moved and what did not (the route stays `rails`).
 - **How it maps from Rails**: a table from each Rails method or constant to its Go counterpart.
 - **Evidence**: demo-check result and duration, parity counts, shadow counters, duplicate-test
-  table, PII result; link the CI run and the uploaded `reports-<j>` artifact.
+  table, PII result; link the CI run and the uploaded `reports-<j>` artifact, and the proof recording
+  (or why it could not be made).
 - **Coverage gaps**: unreached branches and why each cannot be reached for this jurisdiction.
 - **Behaviour questions**: each suspected bug, dead branch, outdated fee or security issue, with
   the file and line, what Rails does, and the owner it is addressed to.
