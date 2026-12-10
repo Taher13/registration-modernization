@@ -31,7 +31,7 @@ import (
 )
 
 // SubmissionKinds are the submissions the registration flow sends.
-var SubmissionKinds = []string{"registration_application", "title_application", "temp_tag", "lien_filing"}
+var SubmissionKinds = []string{"registration_application", "vehicle_permit_application", "title_application", "temp_tag", "lien_filing"}
 
 // Server is the facade.
 type Server struct {

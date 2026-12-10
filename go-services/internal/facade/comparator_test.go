@@ -17,3 +17,14 @@ func TestCompare(t *testing.T) {
 		t.Fatalf("missing submission must be a difference, got %v", d)
 	}
 }
+
+func TestRailsCaptureKeepsEveryRegistrationKind(t *testing.T) {
+	for _, k := range []string{"registration_application", "vehicle_permit_application", "title_application", "temp_tag", "lien_filing"} {
+		if !isRegistrationKind(k) {
+			t.Fatalf("%s must be captured from the Rails ledger", k)
+		}
+	}
+	if isRegistrationKind("temp_tag_reissue") {
+		t.Fatal("temp tag reissues are not part of the registration flow")
+	}
+}
