@@ -1,0 +1,110 @@
+{
+  "deals": 2000,
+  "dimensions": {
+    "buyer_type": {
+      "business": 292,
+      "individual": 1426,
+      "lease": 282
+    },
+    "county": {
+      "Clark": 417,
+      "King": 406,
+      "Pierce": 398,
+      "Snohomish": 379,
+      "Spokane": 400
+    },
+    "days_to_registration": {
+      "0-2": 1186,
+      "20+": 290,
+      "3-19": 524
+    },
+    "delivery_hour_utc": {
+      "00": 72,
+      "01": 52,
+      "02": 56,
+      "03": 182,
+      "04": 189,
+      "05": 164,
+      "06": 191,
+      "07": 162,
+      "08": 67,
+      "09": 46,
+      "10": 50,
+      "11": 76,
+      "12": 69,
+      "13": 64,
+      "14": 56,
+      "15": 43,
+      "16": 65,
+      "17": 52,
+      "18": 50,
+      "19": 54,
+      "20": 61,
+      "21": 58,
+      "22": 55,
+      "23": 66
+    },
+    "driver_licence": {
+      "missing": 156,
+      "present": 1844
+    },
+    "financed": {
+      "false": 1136,
+      "true": 864
+    },
+    "high_value": {
+      "false": 1875,
+      "true": 125
+    },
+    "late_evening_pacific": {
+      "false": 1112,
+      "true": 888
+    },
+    "lessor_present": {
+      "false": 1728,
+      "true": 272
+    },
+    "model": {
+      "Kestrel": 331,
+      "Kestrel Range": 334,
+      "Sable": 319,
+      "Sable Touring": 337,
+      "Talon": 341,
+      "Talon Sport": 338
+    },
+    "postal_code_prefix": {
+      "980": 144,
+      "981": 428,
+      "982": 62,
+      "983": 200,
+      "984": 286,
+      "985": 168,
+      "986": 191,
+      "987": 184,
+      "988": 164,
+      "989": 173
+    },
+    "prior_plate": {
+      "false": 1388,
+      "true": 612
+    },
+    "residence_jurisdiction": {
+      "ID": 141,
+      "OR": 117,
+      "WA": 1742
+    },
+    "resident": {
+      "false": 258,
+      "true": 1742
+    },
+    "trade_in": {
+      "false": 1329,
+      "true": 671
+    },
+    "wa_transit_zip": {
+      "false": 1269,
+      "true": 731
+    }
+  },
+  "seed": 20250701
+}
