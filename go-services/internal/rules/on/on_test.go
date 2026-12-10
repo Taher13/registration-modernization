@@ -308,7 +308,7 @@ func TestPermitSubmissionPayload(t *testing.T) {
 // padded postal code fails POSTAL_CODE in Rails.
 func TestRejectsNonbreakingPaddedPostalCode(t *testing.T) {
 	raw := `{"deal_id":"ON-T-NBSP","vin":"ZZZ1A2B3C4D5E6F78","model":"Talon Sport","price_cents":4000000,
-		"delivery_at":"2025-03-04T01:00:00Z","delivery_jurisdiction":"on",
+		"delivery_at":"2025-03-03T20:00:00-0500","delivery_jurisdiction":"on",
 		"buyer":{"type":"individual","name":"Ada Quill","residence_jurisdiction":"ON",
 		"driver_licence_number":"A1234-56789-01234","address":{"postal_code":"\u00a0M5V 2T6\u00a0"}}}`
 	d, err := rules.ParseDeal([]byte(raw))

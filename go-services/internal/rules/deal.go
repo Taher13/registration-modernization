@@ -7,6 +7,7 @@ package rules
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -150,7 +151,7 @@ func ParseDeal(raw []byte) (Deal, error) {
 
 // Normalize applies the Rails intake normalisation.
 func (in DealInput) Normalize() (Deal, error) {
-	delivered, err := time.Parse(time.RFC3339Nano, strings.TrimSpace(in.DeliveryAt))
+	delivered, err := parseISO8601(in.DeliveryAt)
 	if err != nil {
 		return Deal{}, fmt.Errorf("rules: delivery_at: %w", err)
 	}
@@ -224,6 +225,30 @@ func (b Buyer) NeedsDriverLicence() bool { return b.Kind != "business" }
 
 // rubyWhitespace is what Ruby's String#strip removes (ASCII only, unlike strings.TrimSpace).
 const rubyWhitespace = "\x00\t\n\v\f\r "
+
+// iso8601 mirrors the date-time form of Ruby's Time.iso8601 (Time.xmlschema).
+var iso8601 = regexp.MustCompile(`(?i)\A[ \t\n\v\f\r]*(-?\d+-\d\d-\d\d)T(\d\d:\d\d:\d\d(?:\.\d+)?)(Z|[+-]\d\d(?::?\d\d)?)?[ \t\n\v\f\r]*\z`)
+
+// parseISO8601 mirrors DealIntake's Time.iso8601: compact (-0500) and hour-only (-05)
+// offsets are accepted, and a missing offset means local time.
+func parseISO8601(s string) (time.Time, error) {
+	m := iso8601.FindStringSubmatch(s)
+	if m == nil {
+		return time.Time{}, fmt.Errorf("invalid xmlschema format: %q", s)
+	}
+	v := m[1] + "T" + m[2]
+	switch zone := strings.ToUpper(m[3]); {
+	case zone == "":
+		return time.ParseInLocation("2006-01-02T15:04:05.999999999", v, time.Local)
+	case zone == "Z":
+		v += "Z"
+	case len(zone) == 3:
+		v += zone + ":00"
+	default:
+		v += zone[:3] + ":" + zone[len(zone)-2:]
+	}
+	return time.Parse(time.RFC3339Nano, v)
+}
 
 func normalizePostal(p *string) *string {
 	if p == nil {
