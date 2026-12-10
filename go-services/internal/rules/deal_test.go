@@ -20,3 +20,24 @@ func TestParseDealCastsIntegersLikeActiveRecord(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizePostalStripsLikeRuby(t *testing.T) {
+	for in, want := range map[string]string{
+		" 98101 ":        "98101",
+		"\t98101-1234\n": "98101-1234",
+		"\x0098101\x00":  "98101",
+		"\u00a098101":    "\u00a098101",
+		"v6b 1a1":        "V6B 1A1",
+		"98101\u2003":    "98101\u2003",
+	} {
+		got := normalizePostal(&in)
+		if got == nil || *got != want {
+			t.Errorf("normalizePostal(%q) = %v, want %q", in, got, want)
+		}
+	}
+	for _, in := range []string{"", "  ", "\u00a0"} {
+		if got := normalizePostal(&in); got != nil {
+			t.Errorf("normalizePostal(%q) = %q, want nil", in, *got)
+		}
+	}
+}
