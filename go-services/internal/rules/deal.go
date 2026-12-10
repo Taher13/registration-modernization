@@ -222,12 +222,16 @@ func (d Deal) OwnerNames() []any {
 // NeedsDriverLicence mirrors Buyer#needs_driver_licence?.
 func (b Buyer) NeedsDriverLicence() bool { return b.Kind != "business" }
 
+// rubyStripSet is what Ruby's String#strip removes: ASCII whitespace and NUL, not Unicode spaces.
+const rubyStripSet = "\x00\t\n\v\f\r "
+
+// normalizePostal mirrors Buyer#normalize_postal_code: postal_code.to_s.strip.upcase.presence.
 func normalizePostal(p *string) *string {
 	if p == nil {
 		return nil
 	}
-	v := strings.ToUpper(strings.TrimSpace(*p))
-	if v == "" {
+	v := strings.ToUpper(strings.Trim(*p, rubyStripSet))
+	if Blank(&v) {
 		return nil
 	}
 	return &v
