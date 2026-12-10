@@ -30,8 +30,9 @@ import (
 	"github.com/Taher13/registration-modernization/go-services/internal/pii"
 )
 
-// SubmissionKinds are the submissions the registration flow sends.
-var SubmissionKinds = []string{"registration_application", "title_application", "temp_tag", "lien_filing"}
+// SubmissionKinds are the submissions the registration flow sends. Jurisdictions::On sends a
+// vehicle_permit_application in place of a registration_application.
+var SubmissionKinds = []string{"registration_application", "title_application", "temp_tag", "lien_filing", "vehicle_permit_application"}
 
 // Server is the facade.
 type Server struct {
