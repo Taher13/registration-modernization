@@ -144,7 +144,11 @@ func TestDocuments(t *testing.T) {
 			[]string{"MCO", "TITLE_APPLICATION", "BILL_OF_SALE", "POWER_OF_ATTORNEY"}},
 		{"lease adds power of attorney and lease agreement", func(d *rules.Deal) { d.Buyer.Kind = "lease"; d.LessorName = str("Keystone Lease Co") },
 			[]string{"MCO", "TITLE_APPLICATION", "BILL_OF_SALE", "POWER_OF_ATTORNEY", "LEASE_AGREEMENT"}},
-		{"non-resident", func(d *rules.Deal) { d.Buyer.Residence = "AL"; d.Buyer.Kind = "lease"; d.LessorName = str("Keystone Lease Co") },
+		{"non-resident", func(d *rules.Deal) {
+			d.Buyer.Residence = "AL"
+			d.Buyer.Kind = "lease"
+			d.LessorName = str("Keystone Lease Co")
+		},
 			[]string{"MCO", "BILL_OF_SALE", "HOME_STATE_REGISTRATION_FORMS"}},
 	}
 	for _, tc := range tests {
