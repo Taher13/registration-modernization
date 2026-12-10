@@ -10,6 +10,7 @@ import (
 
 	"github.com/Taher13/registration-modernization/go-services/internal/rules"
 	"github.com/Taher13/registration-modernization/go-services/internal/rules/ca"
+	"github.com/Taher13/registration-modernization/go-services/internal/rules/on"
 )
 
 // ErrNotPorted means the jurisdiction's rules exist only in Rails.
@@ -17,6 +18,7 @@ var ErrNotPorted = errors.New("Go rules not ported yet")
 
 var ported = map[string]rules.Policy{
 	ca.Code: ca.Rules{},
+	on.Code: on.Rules{},
 }
 
 // For returns the rules for a jurisdiction code.
