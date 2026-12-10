@@ -222,11 +222,14 @@ func (d Deal) OwnerNames() []any {
 // NeedsDriverLicence mirrors Buyer#needs_driver_licence?.
 func (b Buyer) NeedsDriverLicence() bool { return b.Kind != "business" }
 
+// rubyWhitespace is what Ruby's String#strip removes (ASCII only, unlike strings.TrimSpace).
+const rubyWhitespace = "\x00\t\n\v\f\r "
+
 func normalizePostal(p *string) *string {
 	if p == nil {
 		return nil
 	}
-	v := strings.ToUpper(strings.TrimSpace(*p))
+	v := strings.ToUpper(strings.Trim(*p, rubyWhitespace))
 	if v == "" {
 		return nil
 	}

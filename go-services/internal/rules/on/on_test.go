@@ -303,3 +303,19 @@ func TestPermitSubmissionPayload(t *testing.T) {
 		t.Fatal("permit payload must use permit_holder, not registrant")
 	}
 }
+
+// Buyer#normalize_postal_code uses String#strip, which keeps nonbreaking spaces, so a
+// padded postal code fails POSTAL_CODE in Rails.
+func TestRejectsNonbreakingPaddedPostalCode(t *testing.T) {
+	raw := `{"deal_id":"ON-T-NBSP","vin":"ZZZ1A2B3C4D5E6F78","model":"Talon Sport","price_cents":4000000,
+		"delivery_at":"2025-03-04T01:00:00Z","delivery_jurisdiction":"on",
+		"buyer":{"type":"individual","name":"Ada Quill","residence_jurisdiction":"ON",
+		"driver_licence_number":"A1234-56789-01234","address":{"postal_code":"\u00a0M5V 2T6\u00a0"}}}`
+	d, err := rules.ParseDeal([]byte(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := (Rules{}).Rejections(rules.NewFacts(Rules{}, d, now)); !reflect.DeepEqual(got, []string{"ON_INVALID_POSTAL_CODE"}) {
+		t.Fatalf("got %v", got)
+	}
+}
