@@ -2,7 +2,7 @@
 
 Demo environment. Synthetic data. Rule values are invented.
 
-**PASS**: 2012 of 2012 deals identical (canonical JSON of packet and submissions). Took 1.3 s.
+**PASS**: 2012 of 2012 deals identical (canonical JSON of packet and submissions). Took 1.4 s.
 
 | Count | Value |
 | --- | ---: |
