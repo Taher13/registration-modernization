@@ -255,7 +255,7 @@ func normalizePostal(p *string) *string {
 		return nil
 	}
 	v := strings.ToUpper(strings.Trim(*p, rubyWhitespace))
-	if v == "" {
+	if Blank(&v) {
 		return nil
 	}
 	return &v

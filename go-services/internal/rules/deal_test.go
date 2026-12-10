@@ -31,9 +31,10 @@ func TestNormalizePostalStripsLikeRuby(t *testing.T) {
 			t.Errorf("%q: got %v, want %q", in, got, want)
 		}
 	}
-	blank := " \t"
-	if got := normalizePostal(&blank); got != nil {
-		t.Errorf("blank postal: got %q, want nil", *got)
+	for _, blank := range []string{" \t", "\u00a0\u00a0", "\u3000"} {
+		if got := normalizePostal(&blank); got != nil {
+			t.Errorf("%q: got %q, want nil (String#presence)", blank, *got)
+		}
 	}
 }
 
