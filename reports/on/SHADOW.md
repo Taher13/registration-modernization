@@ -9,7 +9,7 @@ ON was routed `shadow` in `tmp/facade/routes.yaml` for the run (the committed `d
 | Counter | Value |
 | --- | ---: |
 | Deals replayed | 2012 |
-| Replay rate | 19.6 deals/s (target 20) |
+| Replay rate | 19.5 deals/s (target 20) |
 | Request errors | 0 |
 | Deals mirrored (Rails side captured) | 2012 |
 | Go shadow packets | 2012 |
