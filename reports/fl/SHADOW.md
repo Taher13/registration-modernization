@@ -2,7 +2,7 @@
 
 Demo environment. Synthetic data. Rule values are invented.
 
-**PASS**: 2016 of 2016 deals compared, 0 mismatches, 0 Go real submissions. Took 123 s.
+**PASS**: 2016 of 2016 deals compared, 0 mismatches, 0 Go real submissions. Took 136 s.
 
 FL was routed `shadow` in `tmp/facade/routes.yaml` for the run (the committed `deploy/facade/routes.yaml` is unchanged). Every deal was created and registered through the facade: Rails answered and made the real submissions, the Go core computed the same deal and recorded what it would send in `shadow_submissions`, and the comparator diffed both sides.
 

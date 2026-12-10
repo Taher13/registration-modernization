@@ -2,7 +2,7 @@
 
 Demo environment. Synthetic data. Rule values are invented.
 
-**PASS**: 2016 deals, every `deal.delivered` event delivered twice (4032 events), `registration-svc` killed with SIGKILL (kill -9) 5 times and restarted. Took 49 s.
+**PASS**: 2016 deals, every `deal.delivered` event delivered twice (4032 events), `registration-svc` killed with SIGKILL (kill -9) 5 times and restarted. Took 42 s.
 
 Expected submissions come from the Rails golden output; observed submissions are the mock services' ledgers (the mocks never deduplicate, so every POST is counted).
 
@@ -19,11 +19,11 @@ Seed `20250707`; a work item is a stored packet or a sent submission (8120 in to
 
 | # | Work item | Packets stored | Submissions sent | Rows in flight at the kill |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1576 | 916 | 876 | 24 |
-| 2 | 2759 | 916 | 1940 | 24 |
-| 3 | 3230 | 916 | 2419 | 25 |
-| 4 | 4938 | 1663 | 3459 | 15 |
-| 5 | 6940 | 1919 | 5249 | 8 |
+| 1 | 1576 | 921 | 858 | 5 |
+| 2 | 2759 | 921 | 1947 | 17 |
+| 3 | 3230 | 921 | 2426 | 24 |
+| 4 | 4938 | 1646 | 3484 | 20 |
+| 5 | 6940 | 1905 | 5230 | 1 |
 
 ## Final state
 
